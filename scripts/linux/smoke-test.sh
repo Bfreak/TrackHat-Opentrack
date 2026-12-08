@@ -28,7 +28,8 @@ run_mode() {
     local dir="$out/$name"
     mkdir -p "$dir"
     echo "== $name"
-    env "$var=$dir" timeout 180 "$app" >"$dir/stdout.txt" 2>&1
+    # the test window renders and times 3 scenes with Mesa's software renderer: minutes on a CI machine
+    env "$var=$dir" timeout 480 "$app" >"$dir/stdout.txt" 2>&1
     local rc=$?
     local n
     n=$(find "$dir" -name '*.png' | wc -l)
