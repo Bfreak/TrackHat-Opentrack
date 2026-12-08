@@ -15,6 +15,13 @@ and hand back something runnable. Prefer finished, tested artifacts over explana
 6. `docs/trackhat/GITHUB-AND-ENVIRONMENT.md`: GitHub/fork situation and sandbox constraints.
 7. `docs/trackhat/LINUX-MACOS-PLAN.md`: Linux/macOS viability and the plan for both builds.
 8. `docs/trackhat/SETUP-WIZARD.md`: the first-run setup wizard, its calibration maths and curve presets.
+9. `docs/trackhat/LINUX-USER-GUIDE.md`: for Linux testers (AppImage, sensor, Wine/Proton, X-Plane, uinput).
+
+## Linux builds come from CI too (from 2026-12-08)
+- `.github/workflows/trackhat-linux.yml` builds an AppImage on Ubuntu 22.04 for every push to `trackhat-*` and tests it
+  headless (screenshot modes under Xvfb) on Ubuntu 22.04/24.04, Debian 12, Fedora 41 and Arch. Look at the uploaded
+  `linux-snapshots-*` PNGs to check Linux UI changes. Details: `docs/trackhat/LINUX-BUILD.md`.
+- This PC has no Linux; nothing has run with the sensor on Linux yet.
 
 ## What makes this a "Trackhat" build (don't undo)
 - `cmake/opentrack-variant.cmake`: Trackhat-only module list, ident `trackhat-v3`

@@ -70,6 +70,13 @@ The branch was merged (real 3-way merge, history preserved) into the 2026.1.0 re
   - `vJoyInterface.dll` is no longer shipped with MSVC builds: `proto-vjoystick` delay-loads it and loads the copy
     that the installed vJoy driver put in `Program Files\vJoy\x64` (path from the vJoy uninstall registry key). The
     SDK copy from opentrack-depends corrupted the heap with driver 2.1.9.1. MinGW builds still link and ship it.
+- **Linux (2026-12-08, branch `trackhat-linux`)**, see `LINUX-BUILD.md`:
+  - `compat/camera-names.cpp` lists only V4L2 nodes with `V4L2_CAP_VIDEO_CAPTURE` (UVC metadata nodes made each
+    camera appear twice) and turns a "Name: Name" card string into "Name", so the sensor matches "TrackHat sensor".
+  - `video-opencv/impl-camera.cpp`: on Linux, Near/Medium/Far set manual exposure (`CAP_PROP_AUTO_EXPOSURE` 1) and
+    then 156 / 312 / 625 (100 us units), the equivalents of DirectShow's -6/-5/-4. Not calibrated on the sensor.
+  - `logic/multi-protocol.cpp`: the libevdev virtual joystick is off by default, like mouse emulation.
+  - AppImage packaging and CI in `scripts/linux/` and `.github/workflows/trackhat-linux.yml`.
 - Version string comes from `trackhat-opentrack-*` tags (`cmake/opentrack-version.cmake`), and the update check
   compares version numbers (only newer releases are offered) instead of exact strings. Since 2026.1-beta2,
   pre-releases of the same version are ordered too: alpha < beta < rc, then by number ("-beta" = 1), so the site

@@ -90,6 +90,9 @@ merge and every upstream update. Instead:
 
 ## Plan: `trackhat-linux`
 
+**Progress (2026-12-08):** L1-L3 done on branch `trackhat-linux` (CI AppImage, camera fixes, libevdev off by
+default, tester guide `LINUX-USER-GUIDE.md`); a plain `.tar.gz` was not made. L4 (sensor tests) is open.
+
 Milestone L1 - CI build (Claude, ~1 day)
 1. `.github/workflows/trackhat-linux.yml` on `ubuntu-22.04` (older glibc, so the binary runs on more distros): Qt 6.8.3
    via `install-qt-action` (same Qt as Windows), OpenCV 4.x built minimal, ORT 1.17.3 linux-x64, X-Plane SDK,

@@ -1,6 +1,15 @@
-# Status (as of 2026-11-20)
+# Status (as of 2026-12-08)
 
 Read this first, then `CLAUDE.md`. The top sections are current; sections further down are dated history.
+
+## Now: Linux AppImage of Beta 2 (2026-12-08, branch `trackhat-linux`)
+- Branch `trackhat-linux` = `trackhat-2026.1` (Beta 2) + Linux work (milestones L1-L3 of `LINUX-MACOS-PLAN.md`):
+  CI workflow `trackhat-linux.yml` builds an AppImage on Ubuntu 22.04 and tests it headless on Ubuntu 22.04/24.04,
+  Debian 12, Fedora 41 and Arch; camera list and exposure fixes for V4L2; libevdev joystick off by default.
+  See `LINUX-BUILD.md`; testers' guide `LINUX-USER-GUIDE.md`.
+- Not merged into `trackhat-2026.1`, not tagged, not attached to any release. The AppImage is a CI artifact.
+- **Never run with the TrackHat sensor on Linux** (milestone L4, needs the owner or a beta tester on a Linux PC):
+  sensor listed once and first, ~60 fps, every exposure preset, a Proton game via the Wine output, X-Plane plugin.
 
 ## Goal
 Trackhat's custom OpenTrack, rebuilt on OpenTrack 2026.1.0 and released as **TrackHat opentrack 2026.1**
