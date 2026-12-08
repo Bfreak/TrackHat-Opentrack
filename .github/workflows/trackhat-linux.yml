@@ -1,0 +1,229 @@
+name: Trackhat Linux (AppImage)
+
+# Builds the Trackhat OpenTrack variant on Ubuntu 22.04 (older glibc, so it runs on more distros),
+# packages it as an AppImage, checks it headless (screenshot modes under Xvfb) on the build machine
+# and in clean Ubuntu 24.04, Debian 12, Fedora and Arch containers, and uploads the AppImage and the
+# screenshots as artifacts. Run it manually (workflow_dispatch) with release_tag set to also attach
+# the AppImage to that GitHub release.
+# Details: docs/trackhat/LINUX-BUILD.md.
+
+on:
+  push:
+    branches: [ 'trackhat-*' ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Attach the AppImage to the GitHub release with this tag (leave empty to skip)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write   # needed only by the "Attach to release" step
+
+env:
+  QT_VERSION: '6.8.3'
+  ORT_VERSION: '1.17.3'
+  OPENCV_VERSION: '4.10.0'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        submodules: true
+        fetch-depth: 0   # git describe needs tags for the version string
+
+    - name: Fetch upstream release tag
+      run: |
+        git tag -l | grep -q '^opentrack-2026.1.0$' || \
+          git fetch --no-recurse-submodules https://github.com/opentrack/opentrack.git 'refs/tags/opentrack-2026.1.0:refs/tags/opentrack-2026.1.0'
+        git describe --tags --always
+
+    - name: Install packages
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq ninja-build patchelf file libprocps-dev libevdev-dev liboscpack-dev \
+          wine64-tools libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 \
+          libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinerama0 \
+          libxcb-xkb1 libxcb-shape0 libxcb-randr0 libxcb-xinput0 xvfb libfuse2
+        ls /usr/lib/wine/ | head; command -v wineg++ || ls /usr/lib/wine/wineg++
+
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        dir: "${{ github.workspace }}/qt"
+        version: ${{ env.QT_VERSION }}
+        arch: linux_gcc_64
+        modules: qtserialport qtmultimedia qtimageformats
+        target: desktop
+        cache: true
+
+    # Static OpenCV with only what the tracker uses: no FFmpeg/GStreamer/GTK, V4L2 capture, bundled JPEG.
+    - name: Cache OpenCV
+      id: cv-cache
+      uses: actions/cache@v4
+      with:
+        path: deps/opencv
+        key: opencv-${{ env.OPENCV_VERSION }}-static-pic-ubuntu2204-v1
+
+    - name: Build OpenCV (static)
+      if: steps.cv-cache.outputs.cache-hit != 'true'
+      run: |
+        src=$RUNNER_TEMP/opencv
+        for i in 1 2 3 4 5; do
+          git clone -q --depth 1 -b "$OPENCV_VERSION" https://github.com/opencv/opencv.git "$src" && break
+          rm -rf "$src"; [ $i = 5 ] && exit 1; sleep 20
+        done
+        cmake -G Ninja -S "$src" -B "$RUNNER_TEMP/opencv-build" \
+          -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/deps/opencv" \
+          -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_SHARED_LIBS=OFF \
+          -DBUILD_LIST=core,imgcodecs,imgproc,video,videoio,calib3d,highgui \
+          -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_opencv_apps=OFF \
+          -DBUILD_JAVA=OFF -DBUILD_opencv_python3=OFF \
+          -DWITH_V4L=ON -DWITH_FFMPEG=OFF -DWITH_GSTREAMER=OFF -DWITH_GTK=OFF -DWITH_QT=OFF \
+          -DWITH_OPENCL=OFF -DWITH_VA=OFF -DWITH_VA_INTEL=OFF -DWITH_IPP=OFF -DWITH_ITT=OFF \
+          -DWITH_ADE=OFF -DWITH_PROTOBUF=OFF -DWITH_LAPACK=OFF -DWITH_EIGEN=OFF -DWITH_1394=OFF \
+          -DWITH_TIFF=OFF -DWITH_WEBP=OFF -DWITH_OPENJPEG=OFF -DWITH_JASPER=OFF -DWITH_OPENEXR=OFF \
+          -DWITH_IMGCODEC_HDR=OFF -DWITH_IMGCODEC_PFM=OFF -DWITH_IMGCODEC_PXM=OFF -DWITH_IMGCODEC_SUNRASTER=OFF \
+          -DWITH_QUIRC=OFF -DWITH_AVIF=OFF \
+          -DBUILD_JPEG=ON -DBUILD_PNG=ON -DBUILD_ZLIB=ON
+        cmake --build "$RUNNER_TEMP/opencv-build" --target install
+
+    - name: Download ONNX Runtime
+      run: |
+        mkdir -p deps && cd deps
+        for i in 1 2 3 4 5; do
+          curl -fsSL -o ort.tgz "https://github.com/microsoft/onnxruntime/releases/download/v$ORT_VERSION/onnxruntime-linux-x64-$ORT_VERSION.tgz" && break
+          [ $i = 5 ] && exit 1; sleep 20
+        done
+        tar xzf ort.tgz
+        echo "ORT_DIR=$PWD/onnxruntime-linux-x64-$ORT_VERSION" >> "$GITHUB_ENV"
+
+    # Optional: without the SDK the build simply has no X-Plane plugin.
+    - name: Download X-Plane SDK
+      continue-on-error: true
+      run: |
+        cd deps
+        for v in 411 410 401; do
+          if curl -fsSL -o xpsdk.zip "https://developer.x-plane.com/wp-content/plugins/code-sample-generation/sdk_zip_files/XPSDK$v.zip"; then
+            unzip -q xpsdk.zip -d xpsdk && break
+          fi
+        done
+        sdk=$(dirname "$(dirname "$(find "$PWD/xpsdk" -type d -name XPLM -path '*CHeaders*' | head -1)")")
+        test -d "$sdk/CHeaders/XPLM"
+        echo "X-Plane SDK: $sdk"
+        echo "TRACKHAT_XPLANE_SDK=$sdk" >> "$GITHUB_ENV"
+
+    - name: Download AppImage tools
+      run: |
+        mkdir -p tools && cd tools
+        for u in https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage \
+                 https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage \
+                 https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage; do
+          curl -fsSLO --retry 5 "$u"
+        done
+        chmod +x *.AppImage
+        echo "$PWD" >> "$GITHUB_PATH"
+
+    - name: Configure
+      run: >
+        cmake -G Ninja -S . -B build
+        -DCMAKE_BUILD_TYPE=Release
+        -DCMAKE_INSTALL_PREFIX=/usr
+        -DOPENTRACK_USERCONFIG=scripts/linux/trackhat-linux.cmake
+        -D__otr_compile_flags_set=TRUE
+        "-DQt6_DIR=$QT_ROOT_DIR/lib/cmake/Qt6"
+        "-DOpenCV_DIR=$GITHUB_WORKSPACE/deps/opencv/lib/cmake/opencv4"
+        "-DONNXRuntime_DIR=$ORT_DIR"
+        -DSDK_OSCPACK=/usr
+
+    - name: Build and install
+      run: |
+        cmake --build build
+        DESTDIR="$PWD/AppDir" cmake --install build
+        find AppDir -maxdepth 4 | sort | head -80
+
+    - name: Version
+      id: ver
+      run: |
+        v=$(sed -n 's/.*OPENTRACK_VERSION *"\(.*\)".*/\1/p' build/opentrack-version.hxx | head -1)
+        echo "Version: $v"
+        echo "version=$v" >> "$GITHUB_OUTPUT"
+
+    - name: Make AppImage
+      env:
+        VERSION: ${{ steps.ver.outputs.version }}
+      run: |
+        mkdir -p dist
+        QMAKE="$QT_ROOT_DIR/bin/qmake" LD_LIBRARY_PATH="$QT_ROOT_DIR/lib:$ORT_DIR/lib" \
+          bash scripts/linux/make-appimage.sh AppDir "dist/$VERSION-linux-x86_64.AppImage" tools
+        xpl=$(find AppDir -name 'opentrack.xpl' | head -1)
+        if [ -n "$xpl" ]; then
+          mkdir -p "xplane/TrackHat/64" && cp "$xpl" "xplane/TrackHat/64/lin.xpl"
+          (cd xplane && zip -qr "../dist/$VERSION-xplane-plugin-linux.zip" TrackHat)
+        fi
+        ls -la dist
+
+    - name: Smoke test (Ubuntu 22.04)
+      run: bash scripts/linux/smoke-test.sh dist/*.AppImage snapshots/ubuntu-22.04
+
+    - name: Upload AppImage
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ steps.ver.outputs.version }}-linux-appimage
+        path: dist/*
+
+    - name: Upload screenshots
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: linux-snapshots-ubuntu-22.04
+        path: snapshots/
+
+    - name: Attach to release
+      if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RELEASE_TAG: ${{ inputs.release_tag }}
+      run: gh release upload "$RELEASE_TAG" dist/* --clobber -R "$GITHUB_REPOSITORY"
+
+  # The same AppImage in clean containers of other distros (no camera; X via Xvfb, software OpenGL).
+  distro-test:
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [ 'ubuntu:24.04', 'debian:12', 'fedora:41', 'archlinux:latest' ]
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        sparse-checkout: scripts/linux
+
+    - name: Download AppImage
+      uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.build.outputs.version }}-linux-appimage
+        path: dist
+
+    - name: Test in ${{ matrix.image }}
+      run: |
+        app=$(ls dist/*.AppImage)
+        docker run --rm -v "$PWD:/w" "${{ matrix.image }}" bash /w/scripts/linux/container-test.sh "/w/$app" /w/snapshots
+
+    - name: Artifact name
+      id: name
+      if: always()
+      run: echo "n=linux-snapshots-$(echo '${{ matrix.image }}' | tr ':/' '--')" >> "$GITHUB_OUTPUT"
+
+    - name: Upload screenshots
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ steps.name.outputs.n }}
+        path: snapshots/

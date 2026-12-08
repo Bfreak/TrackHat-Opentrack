@@ -126,8 +126,23 @@ std::vector<std::tuple<QString, int>> get_camera_names()
                 close(fd);
                 continue;
             }
-            ret.push_back({ QString((const char*)video_cap.card), i});
             close(fd);
+            // Trackhat: UVC cameras also create a metadata node with the same name; list only
+            // nodes that capture video, so each camera appears once.
+            const unsigned caps = (video_cap.capabilities & V4L2_CAP_DEVICE_CAPS)
+                                      ? video_cap.device_caps : video_cap.capabilities;
+            if (!(caps & V4L2_CAP_VIDEO_CAPTURE))
+                continue;
+            // Some kernels report "Name: Name" (the second part cut to fit 32 bytes); keep "Name",
+            // so the TrackHat sensor is found by the same name as on Windows.
+            QString name = QString::fromUtf8((const char*)video_cap.card).trimmed();
+            if (const int sep = (int)name.indexOf(QStringLiteral(": ")); sep > 0)
+            {
+                const QString head = name.left(sep), tail = name.mid(sep + 2);
+                if (!tail.isEmpty() && head.startsWith(tail))
+                    name = head;
+            }
+            ret.push_back({ name, i });
         }
     }
 #elif defined __APPLE__

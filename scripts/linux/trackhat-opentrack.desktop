@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TrackHat OpenTrack
+GenericName=Head tracking
+Comment=Head tracking for games and simulators with the TrackHat sensor
+Exec=opentrack
+Icon=trackhat-opentrack
+Terminal=false
+Categories=Game;Utility;
+Keywords=head;tracking;trackir;freetrack;simulator;
+StartupWMClass=opentrack

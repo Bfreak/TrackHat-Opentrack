@@ -61,6 +61,10 @@ bool multi_protocol::is_mouse(const QString& module_name)
 
 bool multi_protocol::default_enabled(const QString& module_name)
 {
+    // Trackhat: the Linux virtual joystick (libevdev) is off by default too: games pick it up as a
+    // real controller, and it needs write access to /dev/uinput.
+    if (module_name.contains(QLatin1String("libevdev"), Qt::CaseInsensitive))
+        return false;
     return !is_mouse(module_name);
 }
 

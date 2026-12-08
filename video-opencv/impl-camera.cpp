@@ -35,6 +35,40 @@ bool cam::is_open()
 
 void cam::set_exposure(exposure_preset e)
 {
+#ifdef __linux__
+    // Trackhat: V4L2 takes the exposure time in 100 us units and only after auto exposure is
+    // switched to manual (1). These match DirectShow's -6/-5/-4 (2^-n s): 15.6, 31.3 and 62.5 ms.
+    // Not yet calibrated on the sensor under Linux.
+    {
+        int v4l2_exposure = 0;
+        switch (e)
+        {
+            using enum exposure_preset;
+            case range_near: v4l2_exposure = 156; break;
+            case range_medium: v4l2_exposure = 312; break;
+            case range_far: v4l2_exposure = 625; break;
+            default: break;
+        }
+        if (v4l2_exposure > 0)
+        {
+            cap->set(cv::CAP_PROP_AUTO_EXPOSURE, 1);
+            cap->set(cv::CAP_PROP_EXPOSURE, v4l2_exposure);
+            constexpr struct { int prop, value; } props[] = {
+                { cv::CAP_PROP_BRIGHTNESS,      0 },
+                { cv::CAP_PROP_SHARPNESS,       3 },
+                { cv::CAP_PROP_CONTRAST,       32 },
+                { cv::CAP_PROP_HUE,             0 },
+                { cv::CAP_PROP_SATURATION,      0 },
+                { cv::CAP_PROP_GAMMA,         100 },
+                { cv::CAP_PROP_BACKLIGHT,       1 },
+                { cv::CAP_PROP_GAIN,            0 },
+            };
+            for (const auto [prop, value] : props)
+                cap->set(prop, value);
+            return;
+        }
+    }
+#endif
     switch (e)
     {
         using enum exposure_preset;
