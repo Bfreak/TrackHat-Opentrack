@@ -63,6 +63,13 @@ for f in "$appdir"/usr/bin/*; do
 done
 for f in "${module_libs[@]}"; do patchelf --set-rpath '$ORIGIN:$ORIGIN/../../lib' "$f"; done
 
+# Qt 6 needs libOpenGL.so.0 (GLVND). Desktops with Qt 6 apps have it; some GNOME desktops and minimal
+# installs don't (Debian/Ubuntu: package libopengl0). Ship it in a fallback folder that AppRun adds to the
+# search path only when the system has none (apprun-hook.sh); it's the small GLVND front end, which uses
+# the system's libGLdispatch and drivers.
+mkdir -p "$appdir/usr/lib/fallback"
+cp -L "$(ldconfig -p | awk '/libOpenGL\.so\.0 .*x86-64/ {print $NF; exit}')" "$appdir/usr/lib/fallback/libOpenGL.so.0"
+
 echo "--- AppRun"; cat "$appdir/AppRun" || true
 echo "--- apprun-hooks"; ls -la "$appdir/apprun-hooks"
 echo "--- usr/lib"; ls "$appdir/usr/lib"
@@ -76,6 +83,14 @@ for f in "$appdir/usr/bin/opentrack" "${module_libs[@]}"; do
     fi
 done
 [ "$missing" = 0 ]
+
+# What the AppImage expects from the system (documented in LINUX-USER-GUIDE.md).
+echo "--- system libraries needed"
+find "$appdir/usr" -type f \( -name '*.so*' -o -path '*/usr/bin/*' \) ! -name '*.exe.so' ! -name '*.xpl' -print0 |
+    while IFS= read -r -d '' f; do is_elf "$f" && readelf -d "$f" 2>/dev/null | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p'; done |
+    sort -u | while read -r lib; do
+        [ -e "$appdir/usr/lib/$lib" ] || [ -e "$modules/$lib" ] || [ -e "$appdir/usr/lib/fallback/$lib" ] || echo "$lib"
+    done
 
 "$tools/appimagetool-x86_64.AppImage" --no-appstream "$appdir" "$out"
 ls -la "$out"
