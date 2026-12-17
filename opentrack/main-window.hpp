@@ -39,6 +39,7 @@
 class update_query;
 class head_test_window;
 class setup_wizard;
+class tilt_recorder;
 
 class main_window final : public QMainWindow, private State
 {
@@ -65,6 +66,7 @@ class main_window final : public QMainWindow, private State
     std::unique_ptr<mapping_dialog> mapping_widget;
     std::unique_ptr<head_test_window> head_test_widget;
     std::unique_ptr<setup_wizard> wizard_widget;      // Trackhat: first-run setup
+    std::unique_ptr<tilt_recorder> tilt_widget;       // Trackhat: tilt recorder (Options)
 
     std::unique_ptr<IFilterDialog> pFilterDialog;
     // Trackhat: one settings window per output protocol, opened from Options > Protocols
@@ -129,6 +131,7 @@ public:
     void show_mapping_window();
     void show_head_test_window();
     void show_setup_wizard();
+    void show_tilt_recorder();
 
     void show_pose();
     void show_pose_(const double* mapped, const double* raw);

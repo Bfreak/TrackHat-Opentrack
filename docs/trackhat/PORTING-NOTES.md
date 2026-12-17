@@ -36,6 +36,9 @@ The branch was merged (real 3-way merge, history preserved) into the 2026.1.0 re
   Fixed window title "TrackHat Opentrack"; Profile box title notes that tracking must stop to change profile.
 - Head-tracking test window (`head-test/`, new in the 2026.1 port): 3D cockpit / race car / soldier scenes
   driven by the mapped pose, opened from the main window. See `docs/trackhat/HEAD-TEST.md`.
+- Tilt recorder (`opentrack/tilt-recorder.*`, `opentrack/tilt-analysis.*`, new in 2026.1, Options > Tilt
+  recorder...): a guided recording of the raw pose that measures axis cross-coupling and its repeatability.
+  Changes no settings. See `docs/trackhat/TILT-RECORDER.md`.
 - CI: `.github/workflows/trackhat-windows.yml` (MSVC build, installer, portable zip); upstream's
   `cmake.yml` made manual-only
 

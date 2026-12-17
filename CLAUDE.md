@@ -16,6 +16,7 @@ and hand back something runnable. Prefer finished, tested artifacts over explana
 7. `docs/trackhat/LINUX-MACOS-PLAN.md`: Linux/macOS viability and the plan for both builds.
 8. `docs/trackhat/SETUP-WIZARD.md`: the first-run setup wizard, its calibration maths and curve presets.
 9. `docs/trackhat/LINUX-USER-GUIDE.md`: for Linux testers (AppImage, sensor, Wine/Proton, X-Plane, uinput).
+10. `docs/trackhat/TILT-RECORDER.md`: the tilt recorder (measurement before any sweep/tilt correction).
 
 ## Linux builds come from CI too (from 2026-12-08)
 - `.github/workflows/trackhat-linux.yml` builds an AppImage on Ubuntu 22.04 for every push to `trackhat-*` and tests it
@@ -40,6 +41,9 @@ and hand back something runnable. Prefer finished, tested artifacts over explana
   `head-test/` (3D test window). See `docs/trackhat/STATUS.md` and `HEAD-TEST.md`.
 - `opentrack/setup-wizard.*`: first-run setup wizard (sensor, head center calibration, hotkeys, curve presets);
   see `docs/trackhat/SETUP-WIZARD.md`. Check pages with `OPENTRACK_SETUP_WIZARD_SNAPSHOT=<dir>`.
+- `opentrack/tilt-recorder.*` + `tilt-analysis.*`: Options > Tilt recorder (measures sensor tilt vs the person's own
+  repeatability; changes nothing). See `docs/trackhat/TILT-RECORDER.md`. Pages: `OPENTRACK_TILT_RECORDER_SNAPSHOT=<dir>`;
+  whole recording with a simulated head: `OPENTRACK_TILT_RECORDER_LIVE_TEST=<dir>`.
 - `exposure_preset` enumerators are `range_near/range_far/range_medium` (NOT `near`/`far`: `<windows.h>` macros). Keep numeric values; profiles depend on them.
 
 ## Hard rules / gotchas

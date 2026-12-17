@@ -61,6 +61,14 @@
             "problemMatcher": []
         },
         {
+            "label": "TrackHat: Tilt recorder screenshots",
+            "detail": "Saves the tilt recorder's pages and two results from synthetic data to ../build-local/snapshots/tilt",
+            "type": "process",
+            "command": "${workspaceFolder}/../build-local/install/opentrack.exe",
+            "options": { "env": { "OPENTRACK_TILT_RECORDER_SNAPSHOT": "${workspaceFolder}/../build-local/snapshots/tilt" } },
+            "problemMatcher": []
+        },
+        {
             "label": "TrackHat: CI status",
             "type": "shell",
             "command": "gh run list -R Bfreak/TrackHat-Opentrack --limit 8",
