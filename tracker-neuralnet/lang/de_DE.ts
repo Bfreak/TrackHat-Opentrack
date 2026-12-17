@@ -140,5 +140,9 @@ Bitte nicht rollen oder die Position ändern.</translation>
         <source>Custom</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>

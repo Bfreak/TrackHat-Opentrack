@@ -35,6 +35,7 @@ public:
         std::function<protocol_status(const QString& module_name)> status;
         // Trackhat: "Setup wizard..." button at the bottom left (first-run wizard, opentrack/setup-wizard.cpp)
         std::function<void()> run_setup_wizard;
+        std::function<void()> run_tilt_recorder;   // Trackhat: tilt recorder
     };
 
     options_dialog(std::unique_ptr<ITrackerDialog>& tracker_dialog_,

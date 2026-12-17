@@ -11,6 +11,15 @@ Read this first, then `CLAUDE.md`. The top sections are current; sections furthe
 - Nothing new is released: the latest release is still Beta 2 (Windows only). The next tag would be the first
   release with Linux.
 
+## Tilt recorder (2026-12-17, branch `feature/tilt-recorder`)
+- Options > **Tilt recorder...**: 3 guided rounds (still, yaw, pitch, roll sweeps; about 2.5 min) of the raw pose;
+  reports how much each axis moves with another and whether that is the same every round (sensor tilt: worth
+  correcting) or not (the person). Saves .csv + .txt in `<settings>/tilt-recordings`. Changes no settings.
+  `TILT-RECORDER.md`.
+- Checked on Linux (Xvfb) with synthetic data and a full simulated recording; **not run with the sensor, not run on
+  Windows** (CI builds it). Thresholds are first guesses.
+- Next: owner (and testers) record with the sensor level and deliberately tilted, then decide on the correction.
+
 ## Linux AppImage (2026-12-08; on `main` since 2026-12-31)
 - Branch `trackhat-linux` = `trackhat-2026.1` (Beta 2) + Linux work (milestones L1-L3 of `LINUX-MACOS-PLAN.md`):
   CI workflow `trackhat-linux.yml` builds an AppImage on Ubuntu 22.04 and tests it headless on Ubuntu 22.04/24.04,
