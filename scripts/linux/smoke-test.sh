@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Headless check of a Trackhat AppImage: starts it on a virtual X server in each screenshot mode
-# (main window + Options + Mapping, setup wizard pages, test-window scenes), checks that each run
+# (main window + Options + Mapping, setup wizard pages, tilt recorder pages, test-window scenes), checks that each run
 # saved its PNGs and exited cleanly, then starts it normally and checks it is still running after 15 s.
 #
 #   smoke-test.sh <file.AppImage> <output-dir>
@@ -41,6 +41,7 @@ run_mode() {
 
 run_mode ui      OPENTRACK_UI_SNAPSHOT            4
 run_mode wizard  OPENTRACK_SETUP_WIZARD_SNAPSHOT  6
+run_mode tilt    OPENTRACK_TILT_RECORDER_SNAPSHOT 8
 run_mode scenes  OPENTRACK_HEAD_TEST_SNAPSHOT     12
 [ -f "$out/scenes/log.txt" ] && { echo "   test window:"; sed 's/^/   /' "$out/scenes/log.txt"; }
 grep -q "GL error" "$out/scenes/log.txt" 2>/dev/null && { echo "::error::test window reported a GL error"; fail=1; }

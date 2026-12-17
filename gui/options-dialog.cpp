@@ -231,6 +231,12 @@ options_dialog::options_dialog(std::unique_ptr<ITrackerDialog>& tracker_dialog_,
         wizard->setToolTip(tr("Go through the first-run setup again: sensor placement, head center, hotkeys and curve presets."));
         connect(wizard, &QPushButton::clicked, this, [this] { proto_hooks.run_setup_wizard(); });
     }
+    if (proto_hooks.run_tilt_recorder)
+    {
+        QPushButton* rec = ui.buttonBox->addButton(tr("Tilt recorder..."), QDialogButtonBox::HelpRole);
+        rec->setToolTip(tr("Record a few head movements to measure whether the sensor sees them tilted. Changes nothing."));
+        connect(rec, &QPushButton::clicked, this, [this] { proto_hooks.run_tilt_recorder(); });
+    }
 
     connect(this, &options_dialog::accepted, this, &options_dialog::doAccept);
     connect(this, &options_dialog::rejected, this, &options_dialog::doReject);
