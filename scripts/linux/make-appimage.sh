@@ -31,7 +31,7 @@ is_elf() { [ "$(head -c4 "$1" | od -An -c | tr -d ' ')" = '177ELF' ]; }
 # Wine) and the X-Plane plugin (loaded by X-Plane; copied there by the user).
 module_libs=()
 while IFS= read -r -d '' f; do
-    is_elf "$f" && module_libs+=("$f")
+    if is_elf "$f"; then module_libs+=("$f"); fi
 done < <(find "$modules" -maxdepth 1 -type f -name '*.so' ! -name '*.exe.so' -print0)
 echo "modules: ${#module_libs[@]}"
 
@@ -59,7 +59,7 @@ rm -f "$appdir/usr/lib/libstdc++.so"* "$appdir/usr/lib/libgcc_s.so"*
 
 # Final search paths, relative to each file.
 for f in "$appdir"/usr/bin/*; do
-    is_elf "$f" && patchelf --set-rpath '$ORIGIN/../libexec/opentrack:$ORIGIN/../lib' "$f"
+    if is_elf "$f"; then patchelf --set-rpath '$ORIGIN/../libexec/opentrack:$ORIGIN/../lib' "$f"; fi
 done
 for f in "${module_libs[@]}"; do patchelf --set-rpath '$ORIGIN:$ORIGIN/../../lib' "$f"; done
 
@@ -91,7 +91,8 @@ done
 # What the AppImage expects from the system (documented in LINUX-USER-GUIDE.md).
 echo "--- system libraries needed"
 find "$appdir/usr" -type f \( -name '*.so*' -o -path '*/usr/bin/*' \) ! -name '*.exe.so' ! -name '*.xpl' -print0 |
-    while IFS= read -r -d '' f; do is_elf "$f" && readelf -d "$f" 2>/dev/null | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p'; done |
+    # (if/fi, not &&: with pipefail a last file that isn't ELF would fail the whole step; find's order varies)
+    while IFS= read -r -d '' f; do if is_elf "$f"; then readelf -d "$f" 2>/dev/null | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p'; fi; done |
     sort -u | while read -r lib; do
         [ -e "$appdir/usr/lib/$lib" ] || [ -e "$modules/$lib" ] || [ -e "$appdir/usr/lib/fallback/$lib/$lib" ] || echo "$lib"
     done
