@@ -17,6 +17,7 @@ and hand back something runnable. Prefer finished, tested artifacts over explana
 7. `docs/trackhat/LINUX-MACOS-PLAN.md`: Linux/macOS viability and the plan for both builds.
 8. `docs/trackhat/SETUP-WIZARD.md`: the first-run setup wizard, its calibration maths and curve presets.
 9. `docs/trackhat/LINUX-USER-GUIDE.md`: for Linux testers (AppImage, sensor, Wine/Proton, X-Plane, uinput).
+10. `docs/trackhat/USB-POWER.md`: USB selective suspend fix for sensor freezes (installer, `installer/usb-power.ps1`).
 
 ## Linux builds come from CI too (from 2026-12-08)
 - `.github/workflows/trackhat-linux.yml` builds an AppImage on Ubuntu 22.04 for every push to `main` and work branches and tests it
