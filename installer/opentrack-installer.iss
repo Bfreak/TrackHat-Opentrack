@@ -40,6 +40,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+; Trackhat: USB selective suspend can freeze the sensor (docs/trackhat/USB-POWER.md)
+Name: "usbpower"; Description: "Turn off USB power saving for the TrackHat sensor (recommended: stops freezes)"; GroupDescription: "TrackHat sensor:"
 
 [InstallDelete]
 Type: filesandordirs; Name: "{app}"
@@ -50,8 +52,15 @@ Source: "..\build\install\*"; DestDir: "{app}"; Flags: ignoreversion createallsu
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+; for a sensor first plugged in after installing: asks for administrator rights, then runs usb-power.ps1
+Name: "{group}\TrackHat sensor - USB power fix"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\usb-power.ps1"" -Elevate"; Comment: "Turn off USB power saving for the TrackHat sensor"
 
 [Run]
+Filename: "{sysnative}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\usb-power.ps1"""; StatusMsg: "Turning off USB power saving for the TrackHat sensor..."; Flags: runhidden waituntilterminated; Tasks: usbpower
 Filename: "{app}\{#MyAppExeName}"; Flags: nowait postinstall skipifsilent; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}";
+
+[UninstallRun]
+; put the sensor's USB power settings back the way they were (only what usb-power.ps1 changed)
+Filename: "{sysnative}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\usb-power.ps1"" -Revert"; Flags: runhidden waituntilterminated; RunOnceId: "TrackHatUsbPowerRevert"
 
 [Code]

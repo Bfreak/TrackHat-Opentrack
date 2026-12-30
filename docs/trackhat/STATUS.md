@@ -1,6 +1,13 @@
-# Status (as of 2026-12-17)
+# Status (as of 2026-12-30)
 
 Read this first, then `CLAUDE.md`. The top sections are current; sections further down are dated history.
+
+## Now: USB selective suspend fix for sensor freezes (2026-12-30, branch `trackhat-linux-xs8q55`)
+- Not in Beta 2 (the latest release). The installer now turns USB power saving off for the TrackHat sensor only
+  (`installer/usb-power.ps1`; task ticked by default; Start-menu "TrackHat sensor - USB power fix"; reverted on
+  uninstall). `USB-POWER.md`.
+- Checked: parses; lookup logic with mocked Windows device cmdlets; CI dry runs. **Not run on a real Windows PC or
+  with the sensor, and not yet shown to stop the freezes.**
 
 ## Now: tilt recorder (2026-12-17, branch `trackhat-linux-xs8q55`, from `trackhat-linux`)
 - Options > **Tilt recorder...**: 3 guided rounds (still, yaw, pitch, roll sweeps; about 2.5 min) of the raw pose;
