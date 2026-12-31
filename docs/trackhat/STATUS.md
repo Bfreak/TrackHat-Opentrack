@@ -3,9 +3,13 @@
 Read this first, then `CLAUDE.md`. The top sections are current; sections further down are dated history.
 
 ## Now: one `main` branch for Windows and Linux (2026-12-31)
-- `trackhat-2026.1` was renamed **`main`** and now includes the Linux work (`trackhat-linux` merged). Every push
-  builds Windows and Linux; a tag `trackhat-opentrack-<version>` makes one draft release with both. Layout and how
-  to update an old clone: "Repository layout" in `GITHUB-AND-ENVIRONMENT.md`.
+- The main line now includes the Linux work (`trackhat-linux` merged). Every push builds Windows and Linux; a tag
+  `trackhat-opentrack-<version>` makes one draft release with both. Layout and how to update an old clone:
+  "Repository layout" in `GITHUB-AND-ENVIRONMENT.md`.
+- **Owner steps pending (GitHub web UI; cloud sessions may not rename or delete branches):** rename
+  `trackhat-2026.1` to `main`; rename `trackhat-mediapipe-prototype` to `experiment/mediapipe`; delete
+  `trackhat-setup-wizard`, `trackhat-linux`, `trackhat-linux-xs8q55`, `master`. After the rename, remove
+  `trackhat-2026.1` from the `branches:` lists in both workflows.
 - Open work: `fix/usb-selective-suspend` (Windows sensor freezes, `USB-POWER.md`) and `feature/tilt-recorder`
   (`TILT-RECORDER.md`), each its own PR into `main`. `experiment/mediapipe` (PR #1).
 - Nothing new is released: the latest release is still Beta 2 (Windows only). The next tag would be the first

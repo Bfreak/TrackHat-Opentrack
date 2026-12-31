@@ -12,7 +12,8 @@ on:
   push:
     # one line for both platforms: main; work branches fix/, feature/, experiment/; release/ hotfix branches;
     # claude/ for cloud sessions. A release tag builds both platforms and attaches them to one GitHub release.
-    branches: [ main, 'release/**', 'fix/**', 'feature/**', 'experiment/**', 'claude/**' ]
+    # trackhat-2026.1: the old name of main, until it is renamed on GitHub (then remove it here)
+    branches: [ main, trackhat-2026.1, 'release/**', 'fix/**', 'feature/**', 'experiment/**', 'claude/**' ]
     tags: [ 'trackhat-opentrack-*' ]
   workflow_dispatch:
     inputs:

@@ -88,8 +88,8 @@ and hand back something runnable. Prefer finished, tested artifacts over explana
 
 ## Windows builds now come from CI
 - Work on a `fix/<topic>` or `feature/<topic>` branch, draft PR into `main`; release by pushing a tag
-  `trackhat-opentrack-<version>` on `main` (both platforms land on one draft release). `trackhat-2026.1` was renamed
-  `main` on 2026-12-31; branch layout: `docs/trackhat/GITHUB-AND-ENVIRONMENT.md`.
+  `trackhat-opentrack-<version>` on `main` (both platforms land on one draft release). `trackhat-2026.1` is being
+  renamed `main` (2026-12-31, owner step on GitHub); branch layout: `docs/trackhat/GITHUB-AND-ENVIRONMENT.md`.
 - Push to `origin` (https://github.com/Bfreak/TrackHat-Opentrack). `upstream` is
   opentrack/opentrack, fetch-only (push URL `DISABLED`); never push or open PRs there. The workflow
   `Trackhat Windows (MSVC)` uploads the installer and a portable zip as artifacts
