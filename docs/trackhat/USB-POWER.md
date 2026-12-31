@@ -40,7 +40,7 @@ Then the cause may be the hub or the PC-wide setting rather than the sensor's ow
 
 ## Checked
 - PowerShell parser: no errors (PowerShell 7.4 on Linux; CI also parses it on Windows).
-- `installer/test-usb-power.ps1` (25 checks; run by Windows CI, also runs on Linux): the real script against a fake
+- `installer/test-usb-power.ps1` (23 checks; run by Windows CI, also runs on Linux): the real script against a fake
   device list, registry and WMI, with a sensor remembered on two ports (the old port refuses changes), a value set
   before TrackHat, and a webcam. Apply sets all 4 values on the sensor's other nodes, unticks its checkbox, leaves
   the refused port and the webcam alone (exit 4); applying again keeps the original backup; revert restores the

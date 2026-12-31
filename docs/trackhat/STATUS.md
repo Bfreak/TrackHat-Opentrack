@@ -20,7 +20,7 @@ Read this first, then `CLAUDE.md`. The top sections are current; sections furthe
   (`installer/usb-power.ps1`; task ticked by default; Start-menu "TrackHat sensor - USB power fix"; reverted on
   uninstall). Linux isn't affected in practice (see `USB-POWER.md`).
 - Checked: `installer/test-usb-power.ps1` (fake device list, registry and WMI: apply, re-apply, revert, refused
-  port, no sensor; 25 checks; in Windows CI); CI dry runs on Windows. **Not run on a real Windows PC or with the
+  port, no sensor; 23 checks; in Windows CI); CI dry runs on Windows. **Not run on a real Windows PC or with the
   sensor, and not yet shown to stop the freezes.**
 
 ## Linux AppImage (2026-12-08; on `main` since 2026-12-31)
