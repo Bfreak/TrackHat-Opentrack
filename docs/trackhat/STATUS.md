@@ -3,11 +3,15 @@
 Read this first, then `CLAUDE.md`. The top sections are current; sections further down are dated history.
 
 ## Now: one `main` branch for Windows and Linux (2026-12-31)
-- `trackhat-2026.1` was renamed **`main`** and now includes the Linux work (`trackhat-linux` merged). Every push
-  builds Windows and Linux; a tag `trackhat-opentrack-<version>` makes one draft release with both. Layout and how
-  to update an old clone: "Repository layout" in `GITHUB-AND-ENVIRONMENT.md`.
-- Open work: `fix/usb-selective-suspend` (Windows sensor freezes, `USB-POWER.md`) and `feature/tilt-recorder`
-  (`TILT-RECORDER.md`), each its own PR into `main`. `experiment/mediapipe` (PR #1).
+- The main line now includes the Linux work (`trackhat-linux` merged). Every push builds Windows and Linux; a tag
+  `trackhat-opentrack-<version>` makes one draft release with both. Layout and how to update an old clone:
+  "Repository layout" in `GITHUB-AND-ENVIRONMENT.md`.
+- **Owner steps pending (GitHub web UI; cloud sessions may not rename or delete branches):** rename
+  `trackhat-2026.1` to `main`; rename `trackhat-mediapipe-prototype` to `experiment/mediapipe`; delete
+  `trackhat-setup-wizard`, `trackhat-linux`, `trackhat-linux-xs8q55`, `master`. After the rename, remove
+  `trackhat-2026.1` from the `branches:` lists in both workflows.
+- USB selective suspend fix (Windows) merged (PR #3). Tilt recorder: this branch, `feature/tilt-recorder`
+  (`TILT-RECORDER.md`, PR #4). `experiment/mediapipe` (PR #1).
 - Nothing new is released: the latest release is still Beta 2 (Windows only). The next tag would be the first
   release with Linux.
 
@@ -19,6 +23,14 @@ Read this first, then `CLAUDE.md`. The top sections are current; sections furthe
 - Checked on Linux (Xvfb) with synthetic data and a full simulated recording; **not run with the sensor, not run on
   Windows** (CI builds it). Thresholds are first guesses.
 - Next: owner (and testers) record with the sensor level and deliberately tilted, then decide on the correction.
+
+## USB selective suspend fix for sensor freezes, Windows (2026-12-31, on `main` from `fix/usb-selective-suspend`)
+- Not in Beta 2 (the latest release). The installer turns USB power saving off for the TrackHat sensor only
+  (`installer/usb-power.ps1`; task ticked by default; Start-menu "TrackHat sensor - USB power fix"; reverted on
+  uninstall). Linux isn't affected in practice (see `USB-POWER.md`).
+- Checked: `installer/test-usb-power.ps1` (fake device list, registry and WMI: apply, re-apply, revert, refused
+  port, no sensor; 23 checks; in Windows CI); CI dry runs on Windows. **Not run on a real Windows PC or with the
+  sensor, and not yet shown to stop the freezes.**
 
 ## Linux AppImage (2026-12-08; on `main` since 2026-12-31)
 - Branch `trackhat-linux` = `trackhat-2026.1` (Beta 2) + Linux work (milestones L1-L3 of `LINUX-MACOS-PLAN.md`):

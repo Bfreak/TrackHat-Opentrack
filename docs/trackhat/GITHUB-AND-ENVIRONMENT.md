@@ -7,7 +7,7 @@ commits and released from the same tag, so they always have the same version and
 
 | Branch | Role |
 |---|---|
-| `main` (default) | The only line for both platforms (was `trackhat-2026.1`). Every push builds the Windows installer + zip and the Linux AppImage. Platform-only code is kept apart in the code (`#ifdef`, installer, `scripts/linux/`), never by branch. |
+| `main` (default) | The only line for both platforms (`trackhat-2026.1` until the owner renames it on GitHub). Every push builds the Windows installer + zip and the Linux AppImage. Platform-only code is kept apart in the code (`#ifdef`, installer, `scripts/linux/`), never by branch. |
 | `fix/<topic>`, `feature/<topic>` | One topic per branch, e.g. `fix/usb-selective-suspend`. Draft PR into `main`, merged when both CI workflows are green, then deleted. |
 | `experiment/<topic>` | Long-running prototypes (`experiment/mediapipe`). Merge `main` in to stay current; land via PR into `main`. |
 | `release/<version>` | Only when a shipped release needs a hotfix after `main` has moved on: branch from its tag, fix, tag again, merge back into `main`. None exists yet. |
@@ -27,9 +27,11 @@ commits and released from the same tag, so they always have the same version and
 - CI: "Trackhat Windows (MSVC)" and "Trackhat Linux (AppImage)" build pushes to `main`, `fix/**`, `feature/**`,
   `experiment/**`, `release/**`, `claude/**` and release tags. Windows skips PRs from branches in this repo (their
   push already built them). Upstream's "CMake" workflow is disabled in the Actions UI.
-- Old branches, all merged or split and deleted 2026-12-31: `trackhat-setup-wizard`, `trackhat-linux`,
-  `trackhat-linux-xs8q55` (split into `fix/usb-selective-suspend` and `feature/tilt-recorder`), `master`.
-  `trackhat-mediapipe-prototype` was renamed `experiment/mediapipe`.
+- Old branches, all merged into the main line or split (2026-12-31), to be deleted: `trackhat-setup-wizard`,
+  `trackhat-linux`, `trackhat-linux-xs8q55` (split into `fix/usb-selective-suspend` and `feature/tilt-recorder`),
+  `master`; `trackhat-mediapipe-prototype` to be renamed `experiment/mediapipe`.
+- **Cloud sessions can push commits and open PRs, but GitHub refuses them renaming or deleting branches**
+  (HTTP 403 from the session's proxy, 2026-12-31). The owner does those in the GitHub web UI (Branches page).
 
 ### Updating a clone made before 2026-12-31
     git branch -m trackhat-2026.1 main

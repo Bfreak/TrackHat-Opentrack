@@ -17,7 +17,8 @@ and hand back something runnable. Prefer finished, tested artifacts over explana
 7. `docs/trackhat/LINUX-MACOS-PLAN.md`: Linux/macOS viability and the plan for both builds.
 8. `docs/trackhat/SETUP-WIZARD.md`: the first-run setup wizard, its calibration maths and curve presets.
 9. `docs/trackhat/LINUX-USER-GUIDE.md`: for Linux testers (AppImage, sensor, Wine/Proton, X-Plane, uinput).
-10. `docs/trackhat/TILT-RECORDER.md`: the tilt recorder (measurement before any sweep/tilt correction).
+10. `docs/trackhat/USB-POWER.md`: USB selective suspend fix for sensor freezes (installer, `installer/usb-power.ps1`).
+11. `docs/trackhat/TILT-RECORDER.md`: the tilt recorder (measurement before any sweep/tilt correction).
 
 ## Linux builds come from CI too (from 2026-12-08)
 - `.github/workflows/trackhat-linux.yml` builds an AppImage on Ubuntu 22.04 for every push to `main` and work branches and tests it
@@ -92,8 +93,8 @@ and hand back something runnable. Prefer finished, tested artifacts over explana
 
 ## Windows builds now come from CI
 - Work on a `fix/<topic>` or `feature/<topic>` branch, draft PR into `main`; release by pushing a tag
-  `trackhat-opentrack-<version>` on `main` (both platforms land on one draft release). `trackhat-2026.1` was renamed
-  `main` on 2026-12-31; branch layout: `docs/trackhat/GITHUB-AND-ENVIRONMENT.md`.
+  `trackhat-opentrack-<version>` on `main` (both platforms land on one draft release). `trackhat-2026.1` is being
+  renamed `main` (2026-12-31, owner step on GitHub); branch layout: `docs/trackhat/GITHUB-AND-ENVIRONMENT.md`.
 - Push to `origin` (https://github.com/Bfreak/TrackHat-Opentrack). `upstream` is
   opentrack/opentrack, fetch-only (push URL `DISABLED`); never push or open PRs there. The workflow
   `Trackhat Windows (MSVC)` uploads the installer and a portable zip as artifacts

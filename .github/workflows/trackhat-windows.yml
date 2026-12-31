@@ -10,7 +10,8 @@ on:
   push:
     # one line for both platforms: main; work branches fix/, feature/, experiment/; release/ hotfix branches;
     # claude/ for cloud sessions. A release tag builds both platforms and attaches them to one GitHub release.
-    branches: [ main, 'release/**', 'fix/**', 'feature/**', 'experiment/**', 'claude/**' ]
+    # trackhat-2026.1: the old name of main, until it is renamed on GitHub (then remove it here)
+    branches: [ main, trackhat-2026.1, 'release/**', 'fix/**', 'feature/**', 'experiment/**', 'claude/**' ]
     tags: [ 'trackhat-opentrack-*' ]
   pull_request:
   workflow_dispatch:
@@ -208,6 +209,31 @@ jobs:
         v=$(sed -n 's/.*OPENTRACK_VERSION *"\(.*\)".*/\1/p' build/opentrack-version.hxx | head -1)
         echo "Version: $v"
         echo "version=$v" >> "$GITHUB_OUTPUT"
+
+    - name: Check usb-power.ps1 (sensor USB power fix)
+      shell: pwsh
+      run: |
+        $f = 'build/install/usb-power.ps1'
+        if (-not (Test-Path $f)) { Write-Host "::error::$f was not installed"; exit 1 }
+        $errs = $null
+        [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f).Path, [ref]$null, [ref]$errs) | Out-Null
+        if ($errs) { $errs | ForEach-Object { Write-Host "::error::usb-power.ps1: $_" }; exit 1 }
+        # apply / apply again / revert / no sensor against a fake device list, registry and WMI
+        pwsh -NoProfile -File installer/test-usb-power.ps1
+        if ($LASTEXITCODE) { Write-Host "::error::installer/test-usb-power.ps1 failed"; exit 1 }
+        # Windows PowerShell 5.1 is what the installer runs. No sensor on the runner: expect exit 2 (none found).
+        # Then a dry run against any USB device the runner has, to exercise the lookup and the WMI query.
+        powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -DryRun
+        Write-Host "exit: $LASTEXITCODE"
+        if ($LASTEXITCODE -ne 2) { Write-Host "::error::usb-power.ps1 -DryRun without a sensor: exit $LASTEXITCODE, want 2"; exit 1 }
+        $any = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match '^USB\\VID_' } | Select-Object -First 1
+        if ($any) {
+          Write-Host "dry run against: $($any.FriendlyName) $($any.InstanceId)"
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -DryRun -NameLike $any.FriendlyName
+          Write-Host "exit: $LASTEXITCODE"
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::usb-power.ps1 -DryRun on a real USB device: exit $LASTEXITCODE"; exit 1 }
+        } else { Write-Host 'no USB device on this runner: dry run on a device skipped' }
+        exit 0
 
     - name: Build installer (Inno Setup)
       shell: pwsh
