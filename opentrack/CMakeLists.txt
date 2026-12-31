@@ -33,3 +33,9 @@ target_link_libraries(${self} PRIVATE
 if(APPLE)
     target_link_libraries(${self} PRIVATE "-framework Foundation")
 endif()
+
+# Trackhat: turns off USB selective suspend for the TrackHat sensor (run by the installer; also in the portable zip).
+# See docs/trackhat/USB-POWER.md.
+if(WIN32)
+    install(FILES "${CMAKE_SOURCE_DIR}/installer/usb-power.ps1" DESTINATION "${opentrack-bin}")
+endif()
