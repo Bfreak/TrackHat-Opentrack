@@ -58,6 +58,25 @@ Klicke „Kalibrierung löschen“, um jegliche Kalibrierungsdaten der zugehöri
     </message>
 </context>
 <context>
+    <name>key_capture</name>
+    <message>
+        <source>Mouse %1</source>
+        <translation type="unfinished">Maus %1</translation>
+    </message>
+    <message>
+        <source>Gamepad button %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joy button %1</source>
+        <translation type="unfinished">Joystick-Knopf %1</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished">Nichts</translation>
+    </message>
+</context>
+<context>
     <name>keyboard_listener</name>
     <message>
         <source>Dialog</source>
@@ -495,6 +514,22 @@ Before you continue, set keyboard shortcuts for pausing tracking (Toggle) and fo
     </message>
     <message>
         <source>Enable mouse emulation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Setup wizard...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go through the first-run setup again: sensor placement, head center, hotkeys and curve presets.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tilt recorder...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Record a few head movements to measure whether the sensor sees them tilted. Changes nothing.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

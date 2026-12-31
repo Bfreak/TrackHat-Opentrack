@@ -7,6 +7,7 @@ Trackhat features are carried over, with upstream's improvements since then.
 - **Sensor freezes from USB power saving (Windows)**: the installer now turns off USB selective suspend for the
   TrackHat sensor only (ticked by default; undone on uninstall). For a sensor plugged in later or into another
   port: Start menu > "TrackHat sensor - USB power fix".
+- **Tilt recorder** (Options): measures whether the sensor sees your movements tilted. Changes no settings.
 - **First-run setup wizard**: sensor placement, head center calibration, center/pause hotkeys, and turning/moving
   curve presets (1:1, Mild, Medium, Strong) tried live in the test window, and a deadzone that eases the view in
   near the center (None, Small, Medium, Large). Pitch is 60% as sensitive as yaw in every preset. Run it again

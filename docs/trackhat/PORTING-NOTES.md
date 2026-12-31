@@ -38,6 +38,9 @@ The branch was merged (real 3-way merge, history preserved) into the 2026.1.0 re
   driven by the mapped pose, opened from the main window. See `docs/trackhat/HEAD-TEST.md`.
 - Windows: USB selective suspend turned off for the sensor only (`installer/usb-power.ps1`, installer task,
   Start-menu "USB power fix", reverted on uninstall). See `docs/trackhat/USB-POWER.md`.
+- Tilt recorder (`opentrack/tilt-recorder.*`, `opentrack/tilt-analysis.*`, new in 2026.1, Options > Tilt
+  recorder...): a guided recording of the raw pose that measures axis cross-coupling and its repeatability.
+  Changes no settings. See `docs/trackhat/TILT-RECORDER.md`.
 - CI: `.github/workflows/trackhat-windows.yml` (MSVC build, installer, portable zip); upstream's
   `cmake.yml` made manual-only
 

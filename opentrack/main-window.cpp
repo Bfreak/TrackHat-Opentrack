@@ -24,9 +24,11 @@
 #include "software-update-dialog.hpp"
 #include "head-test/head-test-window.hpp"
 #include "setup-wizard.hpp"
+#include "tilt-recorder.hpp"
 
 #include <cstring>
 #include <functional>
+#include <cmath>
 #include <memory>
 #include <utility>
 
@@ -290,7 +292,53 @@ main_window::main_window() : State(OPENTRACK_BASE_PATH + OPENTRACK_LIBRARY_PATH)
 
     // Trackhat: first-run setup wizard. OPENTRACK_SETUP_WIZARD_SNAPSHOT=<dir> saves every page as a PNG
     // and quits (development aid); the other screenshot/test modes never show it.
-    if (const QString dir = qEnvironmentVariable("OPENTRACK_SETUP_WIZARD_SNAPSHOT"); !dir.isEmpty())
+    // OPENTRACK_TILT_RECORDER_SNAPSHOT=<dir>: the tilt recorder's pages and two synthetic results, then quits.
+    // OPENTRACK_TILT_RECORDER_LIVE_TEST=<dir>: a whole recording (about 3 minutes) of a simulated head seen by a
+    // sensor rolled 5 deg, through the real recording loop, without the tracker; then quits.
+    if (const QString dir = qEnvironmentVariable("OPENTRACK_TILT_RECORDER_LIVE_TEST"); !dir.isEmpty())
+        QTimer::singleShot(500, this, [this, dir] {
+            auto running = std::make_shared<bool>(false);
+            auto clock = std::make_shared<QElapsedTimer>();
+            clock->start();
+            tilt_recorder::hooks h;
+            h.is_tracking = [running] { return *running; };
+            h.start_tracking = [running] { *running = true; };
+            h.stop_tracking = [running] { *running = false; };
+            h.raw_pose = [running, clock, this](double* raw) {
+                const auto& rec = tilt_widget;
+                if (!*running)
+                    return false;
+                // a new frame at 60 fps, held in between like the real tracker
+                const double t = std::floor(clock->nsecsElapsed() * 1e-9 * 60) / 60;
+                const double w = std::sin(2 * 3.14159265358979 * t / 6);
+                double yaw = 0, pitch = 0, roll = 0;
+                if (rec && rec->is_recording())
+                    switch (rec->current_kind())
+                    {
+                    case tilt::sweep_yaw: yaw = 32 * w; pitch = -.003 * yaw * yaw; break;
+                    case tilt::sweep_pitch: pitch = 18 * w; break;
+                    case tilt::sweep_roll: roll = 16 * w; break;
+                    default: break;
+                    }
+                const double jitter = .2 * std::sin(t * 37.1) + .15 * std::sin(t * 91.7);
+                const double a = 5 * 3.14159265358979 / 180;      // sensor rolled 5 deg
+                raw[0] = raw[1] = raw[2] = 0;
+                raw[3] = std::cos(a) * yaw - std::sin(a) * pitch + jitter;
+                raw[4] = std::sin(a) * yaw + std::cos(a) * pitch - jitter;
+                raw[5] = roll + .5 * jitter;
+                return true;
+            };
+            tilt_widget = std::make_unique<tilt_recorder>(std::move(h), this);
+            tilt_widget->show();
+            tilt_widget->live_test(dir, [] { QApplication::exit(0); });
+        });
+    else if (const QString dir = qEnvironmentVariable("OPENTRACK_TILT_RECORDER_SNAPSHOT"); !dir.isEmpty())
+        QTimer::singleShot(500, this, [this, dir] {
+            show_tilt_recorder();
+            tilt_widget->snapshot(dir);
+            QApplication::exit(0);
+        });
+    else if (const QString dir = qEnvironmentVariable("OPENTRACK_SETUP_WIZARD_SNAPSHOT"); !dir.isEmpty())
         QTimer::singleShot(500, this, [this, dir] {
             show_setup_wizard();
             wizard_widget->snapshot(dir);
@@ -1068,6 +1116,7 @@ void main_window::show_options_dialog(bool show)
         return st;
     };
     hooks.run_setup_wizard = [this] { show_setup_wizard(); };
+    hooks.run_tilt_recorder = [this] { show_tilt_recorder(); };
 
     mk_window(options_widget, false,
               embed ? pTrackerDialog : empty_ITD,
@@ -1137,6 +1186,31 @@ void main_window::show_setup_wizard()
     wizard_widget->raise();
     wizard_widget->activateWindow();
     QApplication::alert(wizard_widget.get());   // flashes the taskbar if Windows keeps it from the foreground
+}
+
+void main_window::show_tilt_recorder()
+{
+    if (tilt_widget && tilt_widget->isVisible())
+    {
+        tilt_widget->raise();
+        tilt_widget->activateWindow();
+        return;
+    }
+    tilt_recorder::hooks h;
+    h.is_tracking = [this] { return !!work; };
+    h.start_tracking = [this] { start_tracker_(); };
+    h.stop_tracking = [this] { stop_tracker_(); };
+    h.raw_pose = [this](double* raw) {
+        if (!work)
+            return false;
+        double mapped[6];
+        work->pipeline_.raw_and_mapped_pose(mapped, raw);
+        return true;
+    };
+    tilt_widget = std::make_unique<tilt_recorder>(std::move(h), this);
+    tilt_widget->show();
+    tilt_widget->raise();
+    tilt_widget->activateWindow();
 }
 
 void main_window::exit(int status)

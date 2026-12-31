@@ -10,10 +10,19 @@ Read this first, then `CLAUDE.md`. The top sections are current; sections furthe
   `trackhat-2026.1` to `main`; rename `trackhat-mediapipe-prototype` to `experiment/mediapipe`; delete
   `trackhat-setup-wizard`, `trackhat-linux`, `trackhat-linux-xs8q55`, `master`. After the rename, remove
   `trackhat-2026.1` from the `branches:` lists in both workflows.
-- USB selective suspend fix (Windows) merged (PR #3), section below. Open work: `feature/tilt-recorder`
-  (`TILT-RECORDER.md`, PR #4); `experiment/mediapipe` (PR #1).
+- USB selective suspend fix (Windows) merged (PR #3). Tilt recorder: this branch, `feature/tilt-recorder`
+  (`TILT-RECORDER.md`, PR #4). `experiment/mediapipe` (PR #1).
 - Nothing new is released: the latest release is still Beta 2 (Windows only). The next tag would be the first
   release with Linux.
+
+## Tilt recorder (2026-12-17, branch `feature/tilt-recorder`)
+- Options > **Tilt recorder...**: 3 guided rounds (still, yaw, pitch, roll sweeps; about 2.5 min) of the raw pose;
+  reports how much each axis moves with another and whether that is the same every round (sensor tilt: worth
+  correcting) or not (the person). Saves .csv + .txt in `<settings>/tilt-recordings`. Changes no settings.
+  `TILT-RECORDER.md`.
+- Checked on Linux (Xvfb) with synthetic data and a full simulated recording; **not run with the sensor, not run on
+  Windows** (CI builds it). Thresholds are first guesses.
+- Next: owner (and testers) record with the sensor level and deliberately tilted, then decide on the correction.
 
 ## USB selective suspend fix for sensor freezes, Windows (2026-12-31, on `main` from `fix/usb-selective-suspend`)
 - Not in Beta 2 (the latest release). The installer turns USB power saving off for the TrackHat sensor only
