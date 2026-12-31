@@ -1,13 +1,22 @@
-# Status (as of 2026-12-08)
+# Status (as of 2026-12-31)
 
 Read this first, then `CLAUDE.md`. The top sections are current; sections further down are dated history.
 
-## Now: Linux AppImage of Beta 2 (2026-12-08, branch `trackhat-linux`)
+## Now: one `main` branch for Windows and Linux (2026-12-31)
+- `trackhat-2026.1` was renamed **`main`** and now includes the Linux work (`trackhat-linux` merged). Every push
+  builds Windows and Linux; a tag `trackhat-opentrack-<version>` makes one draft release with both. Layout and how
+  to update an old clone: "Repository layout" in `GITHUB-AND-ENVIRONMENT.md`.
+- Open work: `fix/usb-selective-suspend` (Windows sensor freezes, `USB-POWER.md`) and `feature/tilt-recorder`
+  (`TILT-RECORDER.md`), each its own PR into `main`. `experiment/mediapipe` (PR #1).
+- Nothing new is released: the latest release is still Beta 2 (Windows only). The next tag would be the first
+  release with Linux.
+
+## Linux AppImage (2026-12-08; on `main` since 2026-12-31)
 - Branch `trackhat-linux` = `trackhat-2026.1` (Beta 2) + Linux work (milestones L1-L3 of `LINUX-MACOS-PLAN.md`):
   CI workflow `trackhat-linux.yml` builds an AppImage on Ubuntu 22.04 and tests it headless on Ubuntu 22.04/24.04,
   Debian 12, Fedora 41 and Arch; camera list and exposure fixes for V4L2; libevdev joystick off by default.
   See `LINUX-BUILD.md`; testers' guide `LINUX-USER-GUIDE.md`.
-- Not merged into `trackhat-2026.1`, not tagged, not attached to any release. The AppImage is a CI artifact.
+- Merged into `main` on 2026-12-31. Not tagged or released yet; the AppImage is a CI artifact.
 - **Never run with the TrackHat sensor on Linux** (milestone L4, needs the owner or a beta tester on a Linux PC):
   sensor listed once and first, ~60 fps, every exposure preset, a Proton game via the Wine output, X-Plane plugin.
 

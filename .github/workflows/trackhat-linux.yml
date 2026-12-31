@@ -3,13 +3,17 @@ name: Trackhat Linux (AppImage)
 # Builds the Trackhat OpenTrack variant on Ubuntu 22.04 (older glibc, so it runs on more distros),
 # packages it as an AppImage, checks it headless (screenshot modes under Xvfb) on the build machine
 # and in clean Ubuntu 24.04, Debian 12, Fedora and Arch containers, and uploads the AppImage and the
-# screenshots as artifacts. Run it manually (workflow_dispatch) with release_tag set to also attach
-# the AppImage to that GitHub release.
+# screenshots as artifacts. A pushed tag trackhat-opentrack-* also attaches the AppImage and the X-Plane plugin
+# to that tag's GitHub release (made by trackhat-release.yml) once the distro tests pass, as does a manual run
+# (workflow_dispatch) with release_tag.
 # Details: docs/trackhat/LINUX-BUILD.md.
 
 on:
   push:
-    branches: [ 'trackhat-*' ]
+    # one line for both platforms: main; work branches fix/, feature/, experiment/; release/ hotfix branches;
+    # claude/ for cloud sessions. A release tag builds both platforms and attaches them to one GitHub release.
+    branches: [ main, 'release/**', 'fix/**', 'feature/**', 'experiment/**', 'claude/**' ]
+    tags: [ 'trackhat-opentrack-*' ]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -184,12 +188,6 @@ jobs:
         name: linux-snapshots-ubuntu-22.04
         path: snapshots/
 
-    - name: Attach to release
-      if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
-      env:
-        GH_TOKEN: ${{ github.token }}
-        RELEASE_TAG: ${{ inputs.release_tag }}
-      run: gh release upload "$RELEASE_TAG" dist/* --clobber -R "$GITHUB_REPOSITORY"
 
   # The same AppImage in clean containers of other distros (no camera; X via Xvfb, software OpenGL).
   distro-test:
@@ -227,3 +225,24 @@ jobs:
       with:
         name: ${{ steps.name.outputs.n }}
         path: snapshots/
+
+  # Attach to the release only when the build and every distro test passed.
+  release:
+    needs: [ build, distro-test ]
+    if: startsWith(github.ref, 'refs/tags/trackhat-opentrack-') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Download AppImage
+      uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.build.outputs.version }}-linux-appimage
+        path: dist
+
+    - name: Attach to release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+      run: |
+        # the release is created by trackhat-release.yml when the tag is pushed (or by hand); give it a moment
+        for i in $(seq 20); do gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && break; sleep 15; done
+        gh release upload "$RELEASE_TAG" dist/* --clobber -R "$GITHUB_REPOSITORY"

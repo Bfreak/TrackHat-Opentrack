@@ -33,7 +33,8 @@ Settings are stored in `Documents\trackhat-v3` on Windows and `~/.config/trackha
 
 | Target | How | Details |
 |---|---|---|
-| Windows installer and portable zip | Push to a `trackhat-*` branch; GitHub Actions builds them | `.github/workflows/trackhat-windows.yml` |
+| Windows installer and portable zip | Push to `main` or a work branch; GitHub Actions builds them | `.github/workflows/trackhat-windows.yml` |
+| Linux AppImage | The same push; GitHub Actions builds and tests it | `.github/workflows/trackhat-linux.yml` |
 | Windows, local | `scripts\windows-local\build.bat` | `docs/trackhat/WINDOWS-LOCAL-BUILD.md` |
 | Windows, cross-compiled from Linux | `scripts/windows-cross/build-windows.sh` | `docs/trackhat/WINDOWS-BUILD.md` |
 | Linux | CMake and Ninja | `docs/trackhat/LINUX-BUILD.md` |
@@ -49,8 +50,10 @@ Requirements: Qt 6.8, OpenCV 4.10 and ONNX Runtime 1.17.3.
 
 ## Branches
 
-- `trackhat-2026.1`: the release branch
+- `main`: the one line for Windows and Linux; releases are tags on it (`trackhat-opentrack-<version>`)
+- `fix/<topic>`, `feature/<topic>`, `experiment/<topic>`: work branches, merged into `main` by pull request
 - upstream's `master` is not tracked here; fixes are cherry-picked as needed
+- Details: `docs/trackhat/GITHUB-AND-ENVIRONMENT.md`
 
 ## Credits and licence
 

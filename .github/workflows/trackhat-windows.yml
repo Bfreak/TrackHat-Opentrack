@@ -3,12 +3,15 @@ name: Trackhat Windows (MSVC)
 # Builds the Trackhat OpenTrack variant with MSVC, then produces:
 #   - a portable zip of the install tree
 #   - an Inno Setup installer (installer/opentrack-installer.iss)
-# Both are uploaded as workflow artifacts. Run it manually (workflow_dispatch) with
-# release_tag set to also attach both files to that GitHub release.
+# Both are uploaded as workflow artifacts. A pushed tag trackhat-opentrack-* also attaches both files to that
+# tag's GitHub release (made by trackhat-release.yml), as does a manual run (workflow_dispatch) with release_tag.
 
 on:
   push:
-    branches: [ 'trackhat-*' ]
+    # one line for both platforms: main; work branches fix/, feature/, experiment/; release/ hotfix branches;
+    # claude/ for cloud sessions. A release tag builds both platforms and attaches them to one GitHub release.
+    branches: [ main, 'release/**', 'fix/**', 'feature/**', 'experiment/**', 'claude/**' ]
+    tags: [ 'trackhat-opentrack-*' ]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -232,9 +235,12 @@ jobs:
         path: dist/*.zip
 
     - name: Attach to release
-      if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+      if: startsWith(github.ref, 'refs/tags/trackhat-opentrack-') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
-        RELEASE_TAG: ${{ inputs.release_tag }}
-      run: gh release upload "$RELEASE_TAG" dist/*.exe dist/*.zip --clobber -R "$GITHUB_REPOSITORY"
+        RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+      run: |
+        # the release is created by trackhat-release.yml when the tag is pushed (or by hand); give it a moment
+        for i in $(seq 20); do gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && break; sleep 15; done
+        gh release upload "$RELEASE_TAG" dist/*.exe dist/*.zip --clobber -R "$GITHUB_REPOSITORY"

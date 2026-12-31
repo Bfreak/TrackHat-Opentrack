@@ -23,7 +23,8 @@ Don't make long-lived Linux and macOS forks. The code difference is a handful of
 them (`video-opencv/impl-camera.cpp`, `compat/camera-names.cpp`); three diverging branches would triple every future
 merge and every upstream update. Instead:
 
-- one release branch, `trackhat-2026.1`, and one version tag per release for all three platforms;
+- one release branch, `trackhat-2026.1` (renamed `main` on 2026-12-31, when `trackhat-linux` was merged into it),
+  and one version tag per release for all three platforms;
 - short-lived work branches **`trackhat-linux`** and **`trackhat-macos`**, merged back when each milestone below is green;
 - one CI workflow per platform: `trackhat-linux.yml`, `trackhat-macos.yml` (next to `trackhat-windows.yml`).
 

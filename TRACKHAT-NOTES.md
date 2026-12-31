@@ -1,6 +1,6 @@
 # TrackHat fork of OpenTrack: porting notes
 
-Branch `trackhat-2026.1` = **OpenTrack 2026.1.0** + the TrackHat v3 ("sensor v2") feature set
+Branch `main` (was `trackhat-2026.1`) = **OpenTrack 2026.1.0** + the TrackHat v3 ("sensor v2") feature set
 + a curated set of upstream fixes made after the 2026.1.0 release.
 
 ## Where the TrackHat features came from

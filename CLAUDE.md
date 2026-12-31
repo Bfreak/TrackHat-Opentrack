@@ -1,6 +1,7 @@
 # CLAUDE.md: Trackhat OpenTrack (2026.1 port)
 
-This repo is **OpenTrack 2026.1.0 + the Trackhat "sensor v2 / v3" feature set** (branch `trackhat-2026.1`).
+This repo is **OpenTrack 2026.1.0 + the Trackhat "sensor v2 / v3" feature set** (branch `main`; one line for Windows and Linux, see "Repository layout" in
+`docs/trackhat/GITHUB-AND-ENVIRONMENT.md`).
 It replaces the old Trackhat build (`trackhat-sensor-v2`, tags `trackhat-opentrack-3.1/3.2`, 2023-24).
 The owner (James, trackhat.org) is not a C++ developer: **you do the compiling, building and testing**
 and hand back something runnable. Prefer finished, tested artifacts over explanations.
@@ -18,7 +19,7 @@ and hand back something runnable. Prefer finished, tested artifacts over explana
 9. `docs/trackhat/LINUX-USER-GUIDE.md`: for Linux testers (AppImage, sensor, Wine/Proton, X-Plane, uinput).
 
 ## Linux builds come from CI too (from 2026-12-08)
-- `.github/workflows/trackhat-linux.yml` builds an AppImage on Ubuntu 22.04 for every push to `trackhat-*` and tests it
+- `.github/workflows/trackhat-linux.yml` builds an AppImage on Ubuntu 22.04 for every push to `main` and work branches and tests it
   headless (screenshot modes under Xvfb) on Ubuntu 22.04/24.04, Debian 12, Fedora 41 and Arch. Look at the uploaded
   `linux-snapshots-*` PNGs to check Linux UI changes. Details: `docs/trackhat/LINUX-BUILD.md`.
 - This PC has no Linux; nothing has run with the sensor on Linux yet.
@@ -86,7 +87,10 @@ and hand back something runnable. Prefer finished, tested artifacts over explana
   Write/Edit tools or a script file.
 
 ## Windows builds now come from CI
-- Push to `origin` (https://github.com/Bfreak/TrackHat-Opentrack), branch `trackhat-2026.1`. `upstream` is
+- Work on a `fix/<topic>` or `feature/<topic>` branch, draft PR into `main`; release by pushing a tag
+  `trackhat-opentrack-<version>` on `main` (both platforms land on one draft release). `trackhat-2026.1` was renamed
+  `main` on 2026-12-31; branch layout: `docs/trackhat/GITHUB-AND-ENVIRONMENT.md`.
+- Push to `origin` (https://github.com/Bfreak/TrackHat-Opentrack). `upstream` is
   opentrack/opentrack, fetch-only (push URL `DISABLED`); never push or open PRs there. The workflow
   `Trackhat Windows (MSVC)` uploads the installer and a portable zip as artifacts
   (`gh run list -R Bfreak/TrackHat-Opentrack`, `gh run download <id> -R Bfreak/TrackHat-Opentrack`).

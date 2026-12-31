@@ -1,7 +1,7 @@
 # Linux build
 
 ## Release build: CI AppImage (from 2026-12-08)
-`.github/workflows/trackhat-linux.yml` ("Trackhat Linux (AppImage)") runs on every push to `trackhat-*` branches,
+`.github/workflows/trackhat-linux.yml` ("Trackhat Linux (AppImage)") runs on every push to `main` and work branches (and release tags),
 next to the Windows workflow (about 8 minutes for the build, plus 4 minutes for the distro tests). It:
 
 1. builds on **Ubuntu 22.04** (glibc 2.35, so the result runs on 2022+ distros) with Qt 6.8.3 (same as Windows,
