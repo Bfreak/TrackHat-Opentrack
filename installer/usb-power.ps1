@@ -12,7 +12,8 @@
 #   usb-power.ps1 [-Revert] [-DryRun] [-Pause] [-Elevate] [-NameLike '*TrackHat*']
 #
 # Needs administrator rights (the installer runs it elevated). Exit codes: 0 done, 2 no sensor known to Windows
-# yet (plug it in and run again), 3 not administrator, 1 other error. Log: %ProgramData%\TrackHat\usb-power.log
+# yet (plug it in and run again), 3 not administrator, 4 some device nodes couldn't be changed (the rest were),
+# 1 nothing could be changed / other error. Log: %ProgramData%\TrackHat\usb-power.log
 # See docs/trackhat/USB-POWER.md.
 [CmdletBinding()]
 param(
@@ -77,6 +78,16 @@ function Find-UsbIds {
     return $nodes
 }
 
+function Get-WmiPowerOff([string]$id) {
+    # the checkbox's current state: 'True' / 'False', or 'unknown' (device not connected, or no such setting)
+    try {
+        $inst = @(Get-CimInstance -Namespace 'root\wmi' -ClassName 'MSPower_DeviceEnable' -ErrorAction Stop |
+                  Where-Object { $_.InstanceName -like ($id + '*') })
+        if ($inst.Count) { return [string][bool]$inst[0].Enable }
+    } catch { }
+    return 'unknown'
+}
+
 function Set-WmiPowerOff([string]$id, [bool]$enable) {
     # Device Manager's "Allow the computer to turn off this device to save power" (present devices only)
     try {
@@ -105,6 +116,7 @@ function Apply([string]$id) {
                 $store = if ($null -eq $old) { 'absent' } else { [string]$old }
                 New-ItemProperty -Path $bk -Name $v -Value $store -PropertyType String -Force | Out-Null
             }
+            New-ItemProperty -Path $bk -Name 'PowerOffAllowed' -Value (Get-WmiPowerOff $id) -PropertyType String -Force | Out-Null
         }
         foreach ($v in $values) { New-ItemProperty -Path $key -Name $v -Value 0 -PropertyType DWord -Force | Out-Null }
     }
@@ -126,9 +138,13 @@ function Restore([string]$bk) {
                 }
             }
         }
+        # tick "Allow the computer to turn off this device" again only if it was ticked before
+        $was = (Get-ItemProperty -Path $bk -Name 'PowerOffAllowed' -ErrorAction SilentlyContinue).PowerOffAllowed
+        if ($was -eq 'True') { Set-WmiPowerOff $id $true }
         Remove-Item -Path $bk -Force
+    } elseif ((Get-ItemProperty -Path $bk -Name 'PowerOffAllowed' -ErrorAction SilentlyContinue).PowerOffAllowed -eq 'True') {
+        Set-WmiPowerOff $id $true
     }
-    Set-WmiPowerOff $id $true
 }
 
 function Restart-Sensor([hashtable]$nodes) {
@@ -137,9 +153,12 @@ function Restart-Sensor([hashtable]$nodes) {
     foreach ($id in $nodes.Keys) {
         if ($nodes[$id] -ne 'OK' -or $id -match '&MI_') { continue }
         if ($DryRun) { Log "would restart: $id"; continue }
-        $out = & $pnputil /restart-device "$id" 2>&1
-        if ($LASTEXITCODE -eq 0) { Log "restarted: $id" }
-        else { Log "couldn't restart $id (unplug and replug the sensor once): $out" }
+        try {
+            # /restart-device needs Windows 10 2004 or later
+            $out = & $pnputil /restart-device "$id" 2>&1
+            if ($LASTEXITCODE -eq 0) { Log "restarted: $id" }
+            else { Log "couldn't restart $id (unplug and replug the sensor once): $out" }
+        } catch { Log "couldn't restart $id (unplug and replug the sensor once): $($_.Exception.Message)" }
     }
 }
 
@@ -157,8 +176,15 @@ try {
 
     if ($Revert) {
         if (Test-Path $backupRoot) {
-            foreach ($bk in @(Get-ChildItem -Path $backupRoot)) { Restore $bk.PSPath }
-            if (-not $DryRun) { Remove-Item -Path $backupRoot -Force -Recurse -ErrorAction SilentlyContinue }
+            # one device at a time: a failure leaves that device's backup in place for a later revert
+            $failed = 0
+            foreach ($bk in @(Get-ChildItem -Path $backupRoot)) {
+                try { Restore $bk.PSPath } catch { $failed++; Log "  failed: $($_.Exception.Message)" }
+            }
+            if (-not $DryRun -and @(Get-ChildItem -Path $backupRoot).Count -eq 0) {
+                Remove-Item -Path $backupRoot -Force -ErrorAction SilentlyContinue
+            }
+            if ($failed) { Log "$failed device node(s) couldn't be reverted"; Finish 4 }
         } else { Log 'nothing to revert' }
         Finish 0
     }
@@ -168,10 +194,15 @@ try {
         Log 'No TrackHat sensor is known to Windows yet. Plug it in and run "TrackHat sensor - USB power fix" from the Start menu.'
         Finish 2
     }
-    foreach ($id in $nodes.Keys) { Apply $id }
+    # one node at a time: Windows may refuse an old port's entry, which mustn't stop the others
+    $failed = 0
+    foreach ($id in $nodes.Keys) {
+        try { Apply $id } catch { $failed++; Log "  failed: $($_.Exception.Message)" }
+    }
+    if ($failed -eq $nodes.Count) { Log 'no device node could be changed'; Finish 1 }
     Restart-Sensor $nodes
-    Log ("done: {0} device node(s)" -f $nodes.Count)
-    Finish 0
+    Log ("done: {0} device node(s){1}" -f ($nodes.Count - $failed), ($(if ($failed) { ", $failed failed" } else { '' })))
+    Finish ($(if ($failed) { 4 } else { 0 }))
 } catch {
     Log "error: $($_.Exception.Message)"
     Finish 1

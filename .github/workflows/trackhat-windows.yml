@@ -217,6 +217,9 @@ jobs:
         $errs = $null
         [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f).Path, [ref]$null, [ref]$errs) | Out-Null
         if ($errs) { $errs | ForEach-Object { Write-Host "::error::usb-power.ps1: $_" }; exit 1 }
+        # apply / apply again / revert / no sensor against a fake device list, registry and WMI
+        pwsh -NoProfile -File installer/test-usb-power.ps1
+        if ($LASTEXITCODE) { Write-Host "::error::installer/test-usb-power.ps1 failed"; exit 1 }
         # Windows PowerShell 5.1 is what the installer runs. No sensor on the runner: expect exit 2 (none found).
         # Then a dry run against any USB device the runner has, to exercise the lookup and the WMI query.
         powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -DryRun

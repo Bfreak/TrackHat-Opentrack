@@ -17,8 +17,10 @@ Beta 2 and earlier did nothing about it. From this change the Windows installer 
    replug it once.
 
 The previous values are saved in `HKLM\SOFTWARE\TrackHat\UsbPower` (once per device, at its first change), and
-`-Revert` puts them back. Log: `%ProgramData%\TrackHat\usb-power.log`. Exit codes: 0 done, 2 no sensor known to
-Windows yet, 3 not administrator, 1 error.
+`-Revert` puts them back, including Device Manager's checkbox (ticked again only if it was ticked before). Each
+device node is changed (and reverted) on its own: if Windows refuses one, e.g. an old port's entry, the others are
+still done. Log: `%ProgramData%\TrackHat\usb-power.log`. Exit codes: 0 done, 2 no sensor known to Windows yet,
+3 not administrator, 4 some nodes refused (the rest done), 1 nothing could be changed / error.
 
 ## Installer
 - Task **"Turn off USB power saving for the TrackHat sensor (recommended: stops freezes)"**, ticked by default.
@@ -38,10 +40,12 @@ Then the cause may be the hub or the PC-wide setting rather than the sensor's ow
 
 ## Checked
 - PowerShell parser: no errors (PowerShell 7.4 on Linux; CI also parses it on Windows).
-- The device lookup, with mocked `Get-PnpDevice` / `Get-PnpDeviceProperty` / `Get-CimInstance` (Linux, `-DryRun`):
-  a sensor seen on two ports plus a webcam. All 4 sensor nodes (2 interfaces + 2 composite devices) are selected,
-  the webcam isn't, and only the connected composite device is restarted. No sensor: exit 2.
-- Windows CI (`Check usb-power.ps1` step): installed into `build/install`, parses, `-DryRun` with no sensor exits 2,
+- `installer/test-usb-power.ps1` (25 checks; run by Windows CI, also runs on Linux): the real script against a fake
+  device list, registry and WMI, with a sensor remembered on two ports (the old port refuses changes), a value set
+  before TrackHat, and a webcam. Apply sets all 4 values on the sensor's other nodes, unticks its checkbox, leaves
+  the refused port and the webcam alone (exit 4); applying again keeps the original backup; revert restores the
+  earlier value, removes the added ones, re-ticks the checkbox and removes the backups; no sensor: exit 2.
+- Windows CI (`Check usb-power.ps1` step): installed into `build/install`, parses, the test above passes, `-DryRun` with no sensor exits 2,
   `-DryRun` against a USB device on the runner (if it has one) exits 0. Inno Setup compiles the installer.
 
 ## Not checked yet
